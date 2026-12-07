@@ -123,8 +123,12 @@ func _build_world() -> void:
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
     environment.ambient_light_energy = 0.72
     environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-    environment.glow_enabled = false
-    environment.fog_enabled = false
+    environment.glow_enabled = true
+    environment.glow_intensity = 0.34
+    environment.glow_bloom = 0.08
+    environment.fog_enabled = true
+    environment.fog_light_color = Color("#e9bd98")
+    environment.fog_density = 0.0045
     world.environment = environment
     add_child(world)
 
@@ -132,7 +136,8 @@ func _build_world() -> void:
     sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
     sun.light_color = Color("#ffe4c1")
     sun.light_energy = 1.25
-    sun.shadow_enabled = false
+    sun.shadow_enabled = true
+    sun.directional_shadow_max_distance = 56.0
     add_child(sun)
 
     camera = Camera3D.new()
