@@ -75,6 +75,9 @@ jobs:
     needs: export
     runs-on: ubuntu-latest
     steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
       - name: Download APK
         uses: actions/download-artifact@v7
         with:
@@ -99,24 +102,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-linux-hw-accel: auto
           disable-animations: true
-          script: |
-            mkdir -p build/smoke
-            adb install build/MobRush-debug.apk || { echo "::error title=APK installation failed::adb install rejected the exported package"; exit 1; }
-            adb shell monkey -p com.parham.mobrush3d 1 || { echo "::error title=App launch failed::Android could not start the package launcher"; exit 1; }
-            sleep 12
-            adb shell screencap -p /sdcard/mob-rush-screen.png || true
-            adb pull /sdcard/mob-rush-screen.png build/smoke/mob-rush-screen.png || true
-            adb logcat -d -t 800 > build/smoke/logcat.txt
-            if ! adb shell pidof -s com.parham.mobrush3d >/dev/null 2>&1; then
-              details="$(grep -Ei 'FATAL EXCEPTION|Fatal signal|Godot|Vulkan|ERROR' build/smoke/logcat.txt | tail -n 14 | paste -sd ' ' - | cut -c1-4500)"
-              echo "::error title=Mob Rush process exited::$details"
-              exit 1
-            fi
-            if grep -Eiq 'FATAL EXCEPTION|Fatal signal' build/smoke/logcat.txt; then
-              details="$(grep -Ei 'FATAL EXCEPTION|Fatal signal' build/smoke/logcat.txt | tail -n 14 | paste -sd ' ' - | cut -c1-4500)"
-              echo "::error title=Android runtime crash::$details"
-              exit 1
-            fi
+          script: bash scripts/ci/emulator_smoke.sh
 
       - name: Upload emulator evidence
         if: always()
