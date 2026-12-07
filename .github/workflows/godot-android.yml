@@ -47,7 +47,20 @@ jobs:
         run: mkdir -p build
 
       - name: Export Android debug APK
-        run: godot --headless --path . --export-debug "Android" build/MobRush-debug.apk
+        shell: bash
+        run: |
+          set +e
+          godot --headless --verbose --path . --export-debug "Android" build/MobRush-debug.apk 2>&1 | tee /tmp/godot-export.log
+          export_status=${PIPESTATUS[0]}
+          if [ "$export_status" -ne 0 ]; then
+            tail -n 35 /tmp/godot-export.log >> "$GITHUB_STEP_SUMMARY"
+            details="$(tail -n 18 /tmp/godot-export.log | paste -sd ' ' - | cut -c1-4500)"
+            details="${details//%/%25}"
+            details="${details//$'\r'/%0D}"
+            details="${details//$'\n'/%0A}"
+            echo "::error title=Godot Android export failed::$details"
+            exit "$export_status"
+          fi
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v7
