@@ -18,22 +18,22 @@ jobs:
       version: ${{ steps.apk.outputs.version }}
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Android platform
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
@@ -74,7 +74,7 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk "release/mob-rush-${VERSION}-android-debug.apk"
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mob-rush-${{ steps.apk.outputs.version }}-android
           path: release/*.apk
@@ -90,13 +90,13 @@ jobs:
       contents: write
     steps:
       - name: Download built APK
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: mob-rush-${{ needs.build.outputs.version }}-android
           path: release
 
       - name: Attach APK to GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: release/*.apk
           generate_release_notes: true
