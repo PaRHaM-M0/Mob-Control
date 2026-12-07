@@ -95,7 +95,7 @@ jobs:
         timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           arch: x86_64
           profile: pixel_6
           emulator-boot-timeout: 240
