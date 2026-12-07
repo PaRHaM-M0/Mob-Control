@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          godot --headless --verbose --path . --export-debug "Android" build/MobRush-debug.apk 2>&1 | tee /tmp/godot-export.log
+          godot --headless --verbose --path . --install-android-build-template --export-debug "Android" build/MobRush-debug.apk 2>&1 | tee /tmp/godot-export.log
           export_status=${PIPESTATUS[0]}
           if [ "$export_status" -ne 0 ]; then
             tail -n 35 /tmp/godot-export.log >> "$GITHUB_STEP_SUMMARY"
