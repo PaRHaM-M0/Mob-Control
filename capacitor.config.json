@@ -1,6 +1,6 @@
 {
   "appId": "com.parham.mobrush",
-  "appName": "Mob Rush",
+  "appName": "Mob Rush 3D",
   "webDir": "dist",
   "bundledWebRuntime": false,
   "android": {

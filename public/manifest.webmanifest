@@ -1,7 +1,7 @@
 {
-  "name": "Mob Rush — Gate Runner",
-  "short_name": "Mob Rush",
-  "description": "Lead your crowd through the best gates and break the rival line.",
+  "name": "Mob Rush 3D — Crowd Runner",
+  "short_name": "Mob Rush 3D",
+  "description": "Choose a lane, grow the mob, and take down the boss wave.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",

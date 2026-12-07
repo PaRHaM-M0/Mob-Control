@@ -1,29 +1,18 @@
-export const startCrew = stage => 9 + Math.min(stage - 1, 5);
-export const stageEnemies = stage => 7 + stage * 4;
-export const shotStrength = crew => Math.max(1, Math.floor(crew * 0.14 + 1));
-export const applyGate = (crew, choice) => Math.max(0, Math.floor(choice.label.startsWith('×') ? crew * choice.value : crew + choice.value));
-export const stageReward = (stage, won, crew) => won ? 12 + stage * 4 : Math.max(3, Math.floor(crew / 3));
-export const stageSpeed = stage => 0.115 + Math.min(0.025, stage * 0.002);
-export const combatInterval = stage => Math.max(0.08, 0.3 - stage * 0.012);
-
-const gateSchedule = [
-  { multiplier: 2, otherLabel: '+12', otherValue: 12 },
-  { multiplier: 2, otherLabel: '+18', otherValue: 18 },
-  { multiplier: 3, otherLabel: '−15', otherValue: -15 },
-  { multiplier: 2, otherLabel: '+24', otherValue: 24 },
-  { multiplier: 2, otherLabel: '−8', otherValue: -8 },
-  { multiplier: 3, otherLabel: '+10', otherValue: 10 },
-  { multiplier: 2, otherLabel: '+30', otherValue: 30 },
-  { multiplier: 2, otherLabel: '−12', otherValue: -12 }
+export const VIDEO_WAVES = [
+  { at: 14, hp: 150, army: 1000, sideGate: 1000, multiplier: 99, giant: 1.0 },
+  { at: 34, hp: 1000, army: 1000, sideGate: 1000, multiplier: 99, giant: 1.08 },
+  { at: 54, hp: 186, army: 742, sideGate: 742, multiplier: 99, giant: 1.14 },
+  { at: 74, hp: 124, army: 405, sideGate: 405, multiplier: 99999, giant: 1.2, final: true }
 ];
 
-export function stageGateChoices(stage) {
-  const { multiplier, otherLabel, otherValue } = gateSchedule[(stage - 1) % gateSchedule.length];
-  const boost = { label: `×${multiplier}`, value: multiplier };
-  const alternate = { label: otherLabel, value: otherValue };
-  const first = stage % 2 === 1 ? [boost, alternate] : [alternate, boost];
-  const second = stage % 3 === 0
-    ? [{ label: '×3', value: 3 }, { label: '−10', value: -10 }]
-    : [{ label: '+20', value: 20 }, { label: '−10', value: -10 }];
-  return [first, second];
-}
+export const GATE_STEP = 1.35;
+export const GATE_HEADSTART = 6;
+export const STARTING_CREW = 3;
+export const MAX_CREW = 9_999_999;
+export const sideGateResult = (crew, side) => Math.min(MAX_CREW, crew + (side === 'left' ? 1 : 99));
+export const bossGateResult = (crew, side, waveIndex) => {
+  const wave = VIDEO_WAVES[waveIndex];
+  if (side === 'left') return Math.min(MAX_CREW, Math.floor(crew * wave.multiplier));
+  return Math.min(MAX_CREW, crew + wave.sideGate);
+};
+export const bossDamageRate = crew => 12 + Math.sqrt(Math.max(0, crew)) * 1.55;

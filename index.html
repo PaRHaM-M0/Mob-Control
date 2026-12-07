@@ -3,43 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#08131d" />
-    <meta name="description" content="Steer your crowd, choose your gates, and break through the enemy line." />
-    <title>Mob Rush — Gate Runner</title>
+    <meta name="theme-color" content="#9acaf2" />
+    <meta name="description" content="Choose your lane, multiply your mob, and take down the boss." />
+    <title>Mob Rush 3D — Crowd Runner</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
   </head>
   <body>
-    <main id="game-shell" aria-label="Mob Rush game">
-      <canvas id="game" aria-label="Game arena. Drag left or right to steer your crowd." tabindex="0"></canvas>
-      <header class="topbar">
-        <button class="icon-button pause-button" id="pause-button" aria-label="Pause game" title="Pause">Ⅱ</button>
-        <div class="brand"><span class="brand-mark">MR</span><div><strong>MOB RUSH</strong><small>GATE RUNNER</small></div></div>
-        <div class="wallet"><span class="coin-icon">◆</span><span id="coin-count">000</span></div>
+    <main id="game-shell" aria-label="Mob Rush 3D game">
+      <canvas id="scene" aria-label="Three-dimensional crowd runner. Drag left for plus one, right for plus ninety-nine." tabindex="0"></canvas>
+
+      <header class="hud-top">
+        <div class="brand"><span class="brand-mark">M</span><span><strong>MOB RUSH</strong><small>3D CROWD RUN</small></span></div>
+        <div class="hud-actions"><div class="crew-chip"><span class="crew-dot"></span><strong id="crew-count">3</strong><small>CREW</small></div><button class="pause-button" id="pause-button" aria-label="Pause">Ⅱ</button></div>
       </header>
-      <section class="game-hud" id="game-hud" aria-live="polite">
-        <div class="wave-card"><span class="eyebrow">STAGE</span><strong id="stage-label">01 <i>/ 10</i></strong></div>
-        <div class="progress-wrap"><div class="progress-label"><span id="objective-label">BUILD YOUR CROWD</span><span id="progress-count">0 / 40</span></div><div class="progress-track"><span id="progress-fill"></span></div></div>
-        <div class="crowd-pill"><span class="crowd-dot"></span><strong id="crowd-count">0</strong><small>CREW</small></div>
+
+      <section class="wave-hud" id="wave-hud" aria-live="polite">
+        <div class="wave-row"><span class="wave-label">WAVE <b id="wave-number">01</b><i>/ 04</i></span><span class="distance-label" id="distance-label">RUN TO THE GATES</span></div>
+        <div class="wave-track"><span id="wave-fill"></span></div>
+        <div class="boss-hud hidden" id="boss-hud"><div class="boss-name"><span>RIVAL BOSS</span><b id="boss-count">150</b></div><div class="boss-bar"><span id="boss-fill"></span></div></div>
       </section>
+
       <div class="toast" id="toast" aria-live="assertive"></div>
-      <section class="screen" id="home-screen">
-        <div class="screen-card home-card">
-          <div class="mini-tag"><span></span> THE CROWD-RUSH CHALLENGE</div>
-          <h1>LEAD.<br /><em>MULTIPLY.</em><br />CONQUER.</h1>
-          <p>Pick the best gates. Build a bigger crew. Smash through the rival line.</p>
-          <div class="howto"><span class="finger">↔</span><div><b>DRAG TO STEER</b><small>Hold anywhere and sweep left or right.</small></div></div>
-          <button class="primary-button" id="play-button">START RUN <span>→</span></button>
-          <div class="home-foot"><span>NO ADS · OFFLINE PLAY</span><span>V1.0.0</span></div>
-        </div>
+      <div class="countdown hidden" id="countdown" aria-live="assertive">3</div>
+      <div class="run-hint hidden" id="run-hint"><span>← +1</span><b>DRAG TO PICK A LANE</b><span>+99 →</span></div>
+
+      <section class="screen start-screen" id="start-screen">
+        <div class="start-copy"><span class="eyebrow"><i></i> A CROWD-PUSHING CHALLENGE</span><h1>PICK A LANE.<br /><em>BUILD THE MOB.</em></h1><p>Chain the gates, grow your crew, and flatten the boss horde.</p><div class="route-key"><span class="blue-key"><b>+1</b><small>SAFE LANE</small></span><span class="key-arrow">↔</span><span class="gold-key"><b>+99</b><small>BIG MOB</small></span></div><button class="start-button" id="start-button">START RUN <span>→</span></button><small class="offline-note">OFFLINE PLAY · PERSONAL ARCADE BUILD</small></div>
       </section>
-      <section class="screen hidden" id="pause-screen">
-        <div class="screen-card compact-card"><div class="mini-tag"><span></span> TAKE A BREATHER</div><h2>PAUSED</h2><p>Your crew is waiting.</p><button class="primary-button" id="resume-button">BACK TO RUN <span>→</span></button><button class="text-button" id="restart-button">RESTART STAGE</button></div>
-      </section>
-      <section class="screen hidden" id="result-screen">
-        <div class="screen-card compact-card"><div class="result-icon" id="result-icon">✦</div><div class="mini-tag" id="result-tag"><span></span> STAGE CLEAR</div><h2 id="result-title">CROWD CONTROL.</h2><p id="result-copy">The rival line never stood a chance.</p><div class="result-stats"><div><strong id="result-crowd">0</strong><small>CREW LEFT</small></div><div><strong id="result-reward">+0</strong><small>GEMS EARNED</small></div></div><button class="primary-button" id="next-button">NEXT STAGE <span>→</span></button></div>
-      </section>
-      <footer class="bottom-hint" id="bottom-hint"><span class="swipe-icon">⇠</span> SWIPE TO LEAD YOUR CROWD <span class="swipe-icon">⇢</span></footer>
+
+      <section class="screen pause-screen hidden" id="pause-screen"><div class="modal"><span class="eyebrow"><i></i> YOUR MOB IS WAITING</span><h2>PAUSED</h2><button class="start-button" id="resume-button">KEEP RUNNING <span>→</span></button><button class="plain-button" id="restart-button">RESTART WAVE</button></div></section>
+      <section class="screen result-screen hidden" id="result-screen"><div class="modal"><span class="result-medal" id="result-medal">✦</span><span class="eyebrow"><i></i> <span id="result-kicker">BOSS DOWN</span></span><h2 id="result-title">MOB WINS.</h2><p id="result-copy">You built a monster crew.</p><div class="result-stats"><div><b id="result-crew">0</b><small>CREW LEFT</small></div><div><b id="result-bosses">4</b><small>BOSSES BEAT</small></div></div><button class="start-button" id="again-button">RUN IT BACK <span>↻</span></button></div></section>
+
+      <footer class="bottom-hint" id="bottom-hint"><span class="drag-icon">↔</span> SWIPE TO STEER YOUR MOB</footer>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>
