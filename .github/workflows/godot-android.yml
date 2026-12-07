@@ -111,10 +111,12 @@ jobs:
           python3 -m pip install --quiet pillow
           python3 - <<'PY'
           from pathlib import Path
-          from PIL import Image
+          from PIL import Image, ImageStat
           import base64
           source = Path("build/smoke/mob-rush-screen.png")
           image = Image.open(source).convert("RGB")
+          if max(ImageStat.Stat(image).stddev) < 8:
+              raise SystemExit("Emulator screenshot is effectively blank; refusing a false-positive smoke test.")
           image.thumbnail((144, 320), Image.Resampling.LANCZOS)
           target = Path("/tmp/mob-rush-preview.jpg")
           image.save(target, format="JPEG", quality=32, optimize=True)

@@ -123,12 +123,8 @@ func _build_world() -> void:
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
     environment.ambient_light_energy = 0.72
     environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-    environment.glow_enabled = true
-    environment.glow_intensity = 0.34
-    environment.glow_bloom = 0.08
-    environment.fog_enabled = true
-    environment.fog_light_color = Color("#e9bd98")
-    environment.fog_density = 0.0045
+    environment.glow_enabled = false
+    environment.fog_enabled = false
     world.environment = environment
     add_child(world)
 
@@ -136,8 +132,7 @@ func _build_world() -> void:
     sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
     sun.light_color = Color("#ffe4c1")
     sun.light_energy = 1.25
-    sun.shadow_enabled = true
-    sun.directional_shadow_max_distance = 56.0
+    sun.shadow_enabled = false
     add_child(sun)
 
     camera = Camera3D.new()
@@ -145,8 +140,8 @@ func _build_world() -> void:
     camera.near = 0.08
     camera.far = 175.0
     camera.position = Vector3(0.0, 6.4, 10.8)
-    camera.look_at(Vector3(0.0, 1.3, -9.0), Vector3.UP)
     add_child(camera)
+    camera.look_at(Vector3(0.0, 1.3, -9.0), Vector3.UP)
     camera.current = true
 
     _build_terrain_and_road()

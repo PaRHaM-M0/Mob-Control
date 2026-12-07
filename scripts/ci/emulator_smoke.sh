@@ -50,8 +50,8 @@ if [[ -z "$pid" ]]; then
 fi
 
 adb logcat -d --pid="$pid" > "$EVIDENCE_DIR/app-logcat.txt"
-if grep -Eiq 'FATAL EXCEPTION|Fatal signal|SCRIPT ERROR|Failed to load script|Parse Error:' "$EVIDENCE_DIR/app-logcat.txt"; then
-    echo "Android app log contains a crash or GDScript load/parse error."
+if grep -Eiq 'FATAL EXCEPTION|Fatal signal|SCRIPT ERROR|Failed to load script|Parse Error:|Program linking failed|Couldn.t present to Vulkan queue' "$EVIDENCE_DIR/app-logcat.txt"; then
+    echo "Android app log contains a crash, GDScript error, or renderer failure."
     exit 1
 fi
 
