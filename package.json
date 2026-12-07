@@ -1,0 +1,28 @@
+{
+  "name": "mob-rush-gate-runner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A polished, original mobile crowd-runner built around steerable multiplier gates.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "test": "vitest run",
+    "preview": "vite preview --host 0.0.0.0",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android",
+    "version:sync": "node scripts/sync-version.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "vite": "^6.4.1",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
+  }
+}

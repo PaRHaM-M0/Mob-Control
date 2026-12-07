@@ -1,0 +1,11 @@
+{
+  "name": "Mob Rush — Gate Runner",
+  "short_name": "Mob Rush",
+  "description": "Lead your crowd through the best gates and break the rival line.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08131d",
+  "theme_color": "#08131d",
+  "icons": [{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
