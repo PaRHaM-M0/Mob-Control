@@ -8,3 +8,4 @@ android/app/build/
 android/captures/
 android/.cxx/
 .DS_Store
+.arena/

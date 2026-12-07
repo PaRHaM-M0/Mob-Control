@@ -1,0 +1,39 @@
+; Mob Rush — Android 3D runner prototype built in Godot.
+; Native mobile game (Vulkan/Mobile renderer), not a web page or WebView.
+config_version=5
+
+[application]
+config/name="Mob Rush 3D"
+config/description="A stylized 3D crowd runner for Android"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://icon.svg"
+
+[display]
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=450
+window/size/window_height_override=800
+window/handheld/orientation=1
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+renderer/rendering_method.web="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/default_filters/anisotropic_filtering_level=4
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/positional_shadow/atlas_size=1024
+environment/defaults/default_clear_color=Color(0.44, 0.68, 0.91, 1)
+anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/screen_space_roughness_limiter=true
+
+[gui]
+theme/default_font_multichannel_signed_distance_field=true
+
+[physics]
+3d/default_gravity=9.8
+
+[input]

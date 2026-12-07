@@ -1,44 +1,27 @@
-# Mob Rush — Native Android Crowd Runner
+# Mob Rush 3D — Android crowd runner
 
-یک بازی اندرویدی بومی و مستقل برای بازسازی صحنه‌های قابل‌مشاهده در ویدیوی مرجع. اجرای بازی، حلقهٔ فریم، کنترل لمسی و رندر سه‌بعدی مستقیماً در Android با Java و OpenGL ES 2.0 انجام می‌شود؛ APK از WebView، مرورگر، JavaScript، Three.js یا Capacitor برای اجرای بازی استفاده نمی‌کند.
+نسخهٔ سه‌بعدی بازی با Godot و GDScript ساخته می‌شود؛ خروجی هدف APK اندروید است، نه WebView یا نسخهٔ مرورگری. اجرای بازی از یک صحنهٔ سه‌بعدی عمودی، مدل‌های rigged و انیمیشن‌های KayKit، محیط جنگلی Kenney، دروازه‌های عددی، مبارزه با باس و کنترل swipe تشکیل شده است.
 
-## مرجع بازی
+## اجرای پروژه
 
-ویدیوی مرجع عمودی و شامل شمارش شروع، حرکت گروه آبی در جاده‌ای میان جنگل، گروه‌های قرمز، دروازه‌های رنگی و چند باس است. بازی این عناصر قابل‌مشاهده را به‌صورت سه‌بعدی و بومی بازسازی می‌کند. اعداد و ترتیب صحنه‌های قابل‌مشاهده راهنمای بازسازی‌اند؛ فرمول آسیب و زمان‌بندی موج‌ها در این نسخه شبیه‌سازی مستقل هستند، نه ادعایی دربارهٔ منطق داخلی بازی اصلی.
+1. Godot **4.7.2** استاندارد را نصب و پروژهٔ ریشه را باز کن.
+2. صبر کن تا Godot فایل‌های GLB را import کند.
+3. صحنهٔ اصلی `scenes/main.tscn` را اجرا کن.
+4. روی **START RUN** بزن و برای هدایت گروه صفحه را به چپ و راست بکش. دروازه‌های آبی مسیر `+1` و طلایی `+99` را می‌دهند.
 
-## کنترل و قواعد
+## ساخت APK اندروید
 
-- با دکمهٔ **START RUN** بازی را آغاز کن؛ شمارش شروع سه‌ثانیه‌ای دارد.
-- انگشت را روی صفحه به چپ و راست بکش تا گروه را هدایت کنی.
-- دروازه‌های معمولی: سمت چپ `+1` و سمت راست `+99`.
-- دروازه‌های باس: سمت چپ `×99` و سمت راست `+1000`؛ موج سوم `+742`، موج پایانی `+405` و ضریب پایانی `×99999`.
-- چهار موج با سلامتی باس‌های `150 / 1000 / 186 / 124`.
-- آسیب شبیه‌سازی‌شده: `12 + 1.55 × sqrt(تعداد نیرو)` در ثانیه؛ این تنظیم بازی حاضر است.
-
-## ساخت و نصب APK
-
-نیازمندی‌ها: Android SDK Platform 35، Build Tools 35.0.0 و JDK 17 یا جدیدتر.
+نصب Godot 4.7.2 export templates، JDK 17 و Android SDK Platform 35 / Build Tools 35.0.0 الزامی است. از ریشهٔ پروژه:
 
 ```bash
-cd android
-./gradlew testDebugUnitTest assembleDebug
+godot --headless --editor --path . --quit
+godot --headless --path . --export-debug "Android" build/MobRush-debug.apk
 ```
 
-APK در این مسیر ساخته می‌شود:
+فایل `export_presets.cfg` یک APK debug برای arm64-v8a و armeabi-v7a تعریف می‌کند. Workflow مستقل `.github/workflows/godot-android.yml` پروژه را import و APK را به‌صورت artifact با نام `mob-rush-3d-android-debug` بارگذاری می‌کند.
 
-```text
-android/app/build/outputs/apk/debug/app-debug.apk
-```
+## محتوا و مجوز
 
-حداقل نسخهٔ پشتیبانی‌شده Android API 23 است. APK حاصل debug-signed است؛ انتشار فروشگاهی به کلید signing اختصاصی نیاز دارد.
+مدل‌های کاراکتر از KayKit Adventurers و Skeletons، و مدل‌های محیط از Kenney Nature Kit انتخاب شده‌اند. فایل‌های مجوز CC0 همراه assetها در `docs/assets/` هستند. منابع اصلی در `assets/` نگهداری می‌شوند.
 
-## ساختار فنی
-
-- `android/app/src/main/java/com/parham/mobrush/MainActivity.java` — رابط بومی، وضعیت بازی و HUD.
-- `NativeGameView.java` — سطح OpenGL ES و رویدادهای کشیدن انگشت.
-- `NativeGameRenderer.java` — رندر سه‌بعدی Java/OpenGL ES و حلقهٔ بازی.
-- `NativeGameRules.java` — قواعد دروازه‌ها، امتیاز و آسیب.
-- `android/app/src/test/` — آزمون‌های JVM برای قواعد.
-- `.github/workflows/android.yml` — آزمون و تولید APK بومی در GitHub Actions.
-
-گیم‌پلی به شبکه یا حساب کاربری نیاز ندارد. جزئیات همکاری در [CONTRIBUTING.md](CONTRIBUTING.md)، تاریخچه در [CHANGELOG.md](CHANGELOG.md) و مجوز در [LICENSE](LICENSE) است.
+دایرکتوری `android/` شامل نسخهٔ Android Java/OpenGL قدیمی‌تر است و با پروژهٔ Godot جدید یکی نیست؛ APK ارتقای سه‌بعدی از preset و workflow ریشهٔ پروژه ساخته می‌شود.

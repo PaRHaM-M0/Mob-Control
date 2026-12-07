@@ -1,0 +1,55 @@
+name: Godot Android APK
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*.*.*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    name: Export Mob Rush 3D for Android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Godot 4.7.2 and export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: true
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Import resources and parse project
+        run: godot --headless --editor --path . --quit
+
+      - name: Smoke-test main scene startup
+        run: godot --headless --path . --quit-after 3
+
+      - name: Export Android debug APK
+        run: godot --headless --path . --export-debug "Android" build/MobRush-debug.apk
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mob-rush-3d-android-debug
+          path: build/MobRush-debug.apk
+          if-no-files-found: error
+          retention-days: 30
