@@ -1,5 +1,5 @@
-node_modules/
-dist/
+.gradle/
+.vite/
 android/.gradle/
 android/.idea/
 android/local.properties
