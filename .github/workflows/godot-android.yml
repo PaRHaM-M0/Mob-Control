@@ -43,6 +43,9 @@ jobs:
       - name: Smoke-test main scene startup
         run: godot --headless --path . --quit-after 3
 
+      - name: Prepare APK output directory
+        run: mkdir -p build
+
       - name: Export Android debug APK
         run: godot --headless --path . --export-debug "Android" build/MobRush-debug.apk
 
