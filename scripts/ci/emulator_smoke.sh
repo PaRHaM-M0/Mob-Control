@@ -55,7 +55,8 @@ if grep -Eiq 'FATAL EXCEPTION|Fatal signal' "$EVIDENCE_DIR/logcat.txt" 2>/dev/nu
 fi
 
 echo "::notice title=Emulator smoke::App process $pid is alive after launch and immersive confirmation"
-details="$(grep -Ei 'Godot|Vulkan|ERROR|WARNING' "$EVIDENCE_DIR/logcat.txt" | tail -n 16 | paste -sd ' ' - | cut -c1-4500 || true)"
+adb logcat -d --pid="$pid" > "$EVIDENCE_DIR/app-logcat.txt"
+details="$(tail -n 35 "$EVIDENCE_DIR/app-logcat.txt" | paste -sd ' ' - | cut -c1-4500 || true)"
 if [[ -n "$details" ]]; then
-    echo "::notice title=Godot runtime diagnostics::$details"
+    echo "::notice title=Godot app logcat::$details"
 fi
