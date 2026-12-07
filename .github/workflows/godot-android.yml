@@ -95,17 +95,17 @@ jobs:
         timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 30
           arch: x86_64
           profile: pixel_6
           emulator-boot-timeout: 240
-          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-linux-hw-accel: auto
           disable-animations: true
           script: bash scripts/ci/emulator_smoke.sh
 
       - name: Emit compressed screenshot preview for review
-        if: success()
+        if: always()
         shell: bash
         run: |
           python3 -m pip install --quiet pillow
@@ -114,13 +114,15 @@ jobs:
           from PIL import Image, ImageStat
           import base64
           source = Path("build/smoke/mob-rush-screen.png")
+          if not source.exists():
+              raise SystemExit("No emulator screenshot was captured.")
           image = Image.open(source).convert("RGB")
-          if max(ImageStat.Stat(image).stddev) < 8:
-              raise SystemExit("Emulator screenshot is effectively blank; refusing a false-positive smoke test.")
           image.thumbnail((144, 320), Image.Resampling.LANCZOS)
           target = Path("/tmp/mob-rush-preview.jpg")
           image.save(target, format="JPEG", quality=32, optimize=True)
           print("::notice title=Mob Rush screen preview::" + base64.b64encode(target.read_bytes()).decode("ascii"))
+          if max(ImageStat.Stat(image).stddev) < 8:
+              raise SystemExit("Emulator screenshot is effectively blank; refusing a false-positive smoke test.")
           PY
 
       - name: Upload emulator evidence
