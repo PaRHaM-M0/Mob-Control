@@ -18,7 +18,7 @@ godot --headless --editor --path . --quit
 godot --headless --path . --install-android-build-template --export-debug "Android" build/MobRush-debug.apk
 ```
 
-فایل `export_presets.cfg` یک APK debug برای arm64-v8a و armeabi-v7a تعریف می‌کند. Workflow مستقل `.github/workflows/godot-android.yml` پروژه را import و APK را به‌صورت artifact با نام `mob-rush-3d-android-debug` بارگذاری می‌کند.
+فایل `export_presets.cfg` یک APK debug برای arm64-v8a، armeabi-v7a و x86_64 تعریف می‌کند. Workflow مستقل `.github/workflows/godot-android.yml` پروژه را import و APK را به‌صورت artifact با نام `mob-rush-3d-android-debug` بارگذاری می‌کند.
 
 ## محتوا و مجوز
 

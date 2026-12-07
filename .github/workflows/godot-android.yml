@@ -69,3 +69,48 @@ jobs:
           path: build/MobRush-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+  android-smoke:
+    name: Install and launch APK in Android emulator
+    needs: export
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK
+        uses: actions/download-artifact@v7
+        with:
+          name: mob-rush-3d-android-debug
+          path: build
+
+      - name: Install, launch, and capture screen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install build/MobRush-debug.apk
+            adb shell monkey -p com.parham.mobrush3d 1
+            for attempt in $(seq 1 30); do
+              if adb shell pidof -s com.parham.mobrush3d >/dev/null 2>&1; then break; fi
+              sleep 1
+            done
+            adb shell pidof -s com.parham.mobrush3d >/dev/null
+            sleep 8
+            mkdir -p build/smoke
+            adb shell screencap -p /sdcard/mob-rush-screen.png
+            adb pull /sdcard/mob-rush-screen.png build/smoke/mob-rush-screen.png
+            adb logcat -d -s Godot AndroidRuntime:E > build/smoke/logcat.txt
+            if grep -Eiq 'FATAL EXCEPTION|Fatal signal' build/smoke/logcat.txt; then
+              cat build/smoke/logcat.txt
+              exit 1
+            fi
+
+      - name: Upload emulator evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mob-rush-3d-emulator-smoke
+          path: build/smoke/
+          if-no-files-found: warn
+          retention-days: 30
