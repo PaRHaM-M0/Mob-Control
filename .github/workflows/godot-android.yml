@@ -104,6 +104,23 @@ jobs:
           disable-animations: true
           script: bash scripts/ci/emulator_smoke.sh
 
+      - name: Emit compressed screenshot preview for review
+        if: success()
+        shell: bash
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import base64
+          source = Path("build/smoke/mob-rush-screen.png")
+          image = Image.open(source).convert("RGB")
+          image.thumbnail((144, 320), Image.Resampling.LANCZOS)
+          target = Path("/tmp/mob-rush-preview.jpg")
+          image.save(target, format="JPEG", quality=32, optimize=True)
+          print("::notice title=Mob Rush screen preview::" + base64.b64encode(target.read_bytes()).decode("ascii"))
+          PY
+
       - name: Upload emulator evidence
         if: always()
         uses: actions/upload-artifact@v7
