@@ -49,13 +49,13 @@ if [[ -z "$pid" ]]; then
     exit 1
 fi
 
-if grep -Eiq 'FATAL EXCEPTION|Fatal signal' "$EVIDENCE_DIR/logcat.txt" 2>/dev/null; then
-    echo "Android reported a fatal crash."
+adb logcat -d --pid="$pid" > "$EVIDENCE_DIR/app-logcat.txt"
+if grep -Eiq 'FATAL EXCEPTION|Fatal signal|SCRIPT ERROR|Failed to load script|Parse Error:' "$EVIDENCE_DIR/app-logcat.txt"; then
+    echo "Android app log contains a crash or GDScript load/parse error."
     exit 1
 fi
 
 echo "::notice title=Emulator smoke::App process $pid is alive after launch and immersive confirmation"
-adb logcat -d --pid="$pid" > "$EVIDENCE_DIR/app-logcat.txt"
 details="$(tail -n 35 "$EVIDENCE_DIR/app-logcat.txt" | paste -sd ' ' - | cut -c1-4500 || true)"
 if [[ -n "$details" ]]; then
     echo "::notice title=Godot app logcat::$details"

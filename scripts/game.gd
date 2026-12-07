@@ -204,7 +204,7 @@ func _build_forest() -> void:
             var scale_factor := rng.randf_range(1.25, 2.1)
             tree.scale = Vector3.ONE * scale_factor
             tree.rotation.y = rng.randf_range(0.0, TAU)
-            var x := side * rng.randf_range(6.4, 12.7)
+            var x: float = side * rng.randf_range(6.4, 12.7)
             tree.position = Vector3(x, 0.0, -progress)
             foliage.append({"node": tree, "progress": progress, "base": progress, "x": x, "scale": scale_factor})
 
@@ -212,7 +212,7 @@ func _build_forest() -> void:
             var bush: Node3D = BUSH.instantiate() as Node3D
             add_child(bush)
             var progress := 7.0 + float(i) * 8.7 + rng.randf_range(-2.0, 2.0)
-            var x := side * rng.randf_range(5.0, 7.1)
+            var x: float = side * rng.randf_range(5.0, 7.1)
             bush.scale = Vector3.ONE * rng.randf_range(0.62, 1.1)
             bush.rotation.y = rng.randf_range(0.0, TAU)
             bush.position = Vector3(x, 0.0, -progress)
@@ -222,7 +222,7 @@ func _build_forest() -> void:
             var rock: Node3D = ROCK.instantiate() as Node3D
             add_child(rock)
             var progress := 15.0 + float(i) * 13.0 + rng.randf_range(-3.0, 3.0)
-            var x := side * rng.randf_range(5.1, 8.4)
+            var x: float = side * rng.randf_range(5.1, 8.4)
             rock.scale = Vector3(rng.randf_range(0.45, 1.15), rng.randf_range(0.45, 0.92), rng.randf_range(0.45, 1.1))
             rock.position = Vector3(x, 0.0, -progress)
             foliage.append({"node": rock, "progress": progress, "base": progress, "x": x, "scale": 1.0})
@@ -231,7 +231,8 @@ func _build_hills() -> void:
     for i in range(9):
         var mountain := MeshInstance3D.new()
         mountain.mesh = _mountain_mesh(rng.randf_range(9.0, 18.0), rng.randf_range(16.0, 30.0), rng.randf_range(10.0, 18.0))
-        var tint := [Color("#758b75"), Color("#839478"), Color("#a18e7e")][i % 3]
+        var tints: Array[Color] = [Color("#758b75"), Color("#839478"), Color("#a18e7e")]
+        var tint: Color = tints[i % 3]
         mountain.material_override = _simple_material(tint, 0.95)
         mountain.position = Vector3(-36.0 + i * 9.1, -0.4, -94.0 - rng.randf_range(0.0, 14.0))
         mountain.rotation.y = rng.randf_range(-0.5, 0.5)
@@ -290,7 +291,7 @@ func _make_gate(x: float, distance: float, label_text: String, glow: Color, larg
     label.outline_size = 9
     label.outline_modulate = Color("#172436")
     label.modulate = Color.WHITE
-    label.position = Vector3(0.0, height * 0.59, 0, height * 0.59, 0.14)
+    label.position = Vector3(0.0, height * 0.59, 0.14)
     label.no_depth_test = false
     root.add_child(label)
     var glow_strip := _box(Vector3(0.065, height * 0.7, 0.08), Vector3(-width * 0.42, height * 0.52, 0.11), glow, 0.04)
@@ -408,14 +409,14 @@ func _update_world_motion(_dt: float) -> void:
         var z := -(float(gate.distance) - run_distance)
         (gate.left as Node3D).position.z = z
         (gate.right as Node3D).position.z = z
-        var visible := z < 12.0 and z > -100.0 and not gate.resolved
+        var visible: bool = z < 12.0 and z > -100.0 and not gate.resolved
         (gate.left as Node3D).visible = visible
         (gate.right as Node3D).visible = visible
     for gate in big_gates:
         var z := -(float(gate.distance) - run_distance)
         (gate.left as Node3D).position.z = z
         (gate.right as Node3D).position.z = z
-        var visible := z < 18.0 and z > -100.0 and int(gate.wave) >= wave_index
+        var visible: bool = z < 18.0 and z > -100.0 and int(gate.wave) >= wave_index
         (gate.left as Node3D).visible = visible
         (gate.right as Node3D).visible = visible
     camera.position.y = 6.25 + sin(run_distance * 0.055) * 0.08
