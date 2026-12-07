@@ -109,9 +109,6 @@ jobs:
             adb logcat -d -t 800 > build/smoke/logcat.txt
             if ! adb shell pidof -s com.parham.mobrush3d >/dev/null 2>&1; then
               details="$(grep -Ei 'FATAL EXCEPTION|Fatal signal|Godot|Vulkan|ERROR' build/smoke/logcat.txt | tail -n 14 | paste -sd ' ' - | cut -c1-4500)"
-              details="${details//%/%25}"
-              details="${details//$'\\r'/%0D}"
-              details="${details//$'\\n'/%0A}"
               echo "::error title=Mob Rush process exited::$details"
               exit 1
             fi
