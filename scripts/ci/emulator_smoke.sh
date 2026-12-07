@@ -33,7 +33,15 @@ echo "::notice title=Emulator smoke::Installing APK"
 adb install -r "$APK_PATH"
 echo "::notice title=Emulator smoke::Launching app"
 adb shell monkey -p "$PACKAGE_ID" 1
-sleep 12
+sleep 10
+
+# Android asks for confirmation the first time an app enters immersive mode.
+size="$(adb shell wm size | awk -F': ' '/Physical size/ { print $2 }' | tr -d '\r')"
+if [[ -z "$size" ]]; then size="1080x2400"; fi
+width="${size%x*}"
+height="${size#*x}"
+adb shell input tap "$((width * 7 / 8))" "$((height / 4))"
+sleep 3
 
 pid="$(adb shell pidof -s "$PACKAGE_ID" | tr -d '\r' || true)"
 if [[ -z "$pid" ]]; then
@@ -46,4 +54,8 @@ if grep -Eiq 'FATAL EXCEPTION|Fatal signal' "$EVIDENCE_DIR/logcat.txt" 2>/dev/nu
     exit 1
 fi
 
-echo "::notice title=Emulator smoke::App process $pid is alive after 12 seconds"
+echo "::notice title=Emulator smoke::App process $pid is alive after launch and immersive confirmation"
+details="$(grep -Ei 'Godot|Vulkan|ERROR|WARNING' "$EVIDENCE_DIR/logcat.txt" | tail -n 16 | paste -sd ' ' - | cut -c1-4500 || true)"
+if [[ -n "$details" ]]; then
+    echo "::notice title=Godot runtime diagnostics::$details"
+fi
