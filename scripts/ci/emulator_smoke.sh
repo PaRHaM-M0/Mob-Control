@@ -48,7 +48,7 @@ if path.exists():
         root = ET.parse(path).getroot()
         for node in root.iter("node"):
             text = (node.attrib.get("text", "") or node.attrib.get("content-desc", "")).strip().casefold()
-            if text in ("got it", "understood", "ok"):
+            if text in ("wait", "keep waiting", "got it", "understood", "ok"):
                 bounds = node.attrib.get("bounds", "")
                 numbers = [int(part) for part in __import__("re").findall(r"\d+", bounds)]
                 if len(numbers) == 4:
@@ -98,8 +98,45 @@ size="$(adb shell wm size | awk -F': ' '/Physical size/ { print $2 }' | tr -d '\
 if [[ -z "$size" ]]; then size="1080x2400"; fi
 width="${size%x*}"
 height="${size#*x}"
-adb shell input tap "$((width / 2))" "$((height * 3 / 5))"
-sleep 5
+# The centered title-card button is at roughly 56% of portrait viewport height.
+# Re-open any Android "Wait" dialog before retrying if the software-rendered
+# emulator temporarily stalls its launcher while the game scene warms up.
+for attempt in 1 2 3; do
+    adb shell input tap "$((width / 2))" "$((height * 56 / 100))"
+    sleep 3
+    adb logcat -d --pid="$pid" > "$EVIDENCE_DIR/app-logcat.txt"
+    if grep -q 'MOB_RUSH_RUN_STARTED' "$EVIDENCE_DIR/app-logcat.txt"; then
+        break
+    fi
+    adb shell uiautomator dump /sdcard/mob-rush-window.xml >/dev/null 2>&1 || true
+    adb pull /sdcard/mob-rush-window.xml "$EVIDENCE_DIR/window.xml" >/dev/null 2>&1 || true
+    read -r dialog_x dialog_y < <(python3 - "$EVIDENCE_DIR/window.xml" <<'PY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+path = Path(sys.argv[1])
+if path.exists():
+    try:
+        root = ET.parse(path).getroot()
+        for node in root.iter("node"):
+            text = (node.attrib.get("text", "") or node.attrib.get("content-desc", "")).strip().casefold()
+            if text in ("wait", "keep waiting"):
+                bounds = node.attrib.get("bounds", "")
+                numbers = [int(part) for part in re.findall(r"\d+", bounds)]
+                if len(numbers) == 4:
+                    print((numbers[0] + numbers[2]) // 2, (numbers[1] + numbers[3]) // 2)
+                    raise SystemExit
+    except ET.ParseError:
+        pass
+print("0 0")
+PY
+    )
+    if [[ "$dialog_x" =~ ^[1-9][0-9]*$ && "$dialog_y" =~ ^[1-9][0-9]*$ ]]; then
+        adb shell input tap "$dialog_x" "$dialog_y"
+        sleep 2
+    fi
+done
 adb logcat -d --pid="$pid" > "$EVIDENCE_DIR/app-logcat.txt"
 if ! grep -q 'MOB_RUSH_RUN_STARTED' "$EVIDENCE_DIR/app-logcat.txt"; then
     echo "The game did not transition from its title screen into a run."
