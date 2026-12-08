@@ -120,12 +120,10 @@ size="$(adb shell wm size | awk -F': ' '/Physical size/ { print $2 }' | tr -d '\
 if [[ -z "$size" ]]; then size="1080x2400"; fi
 width="${size%x*}"
 height="${size#*x}"
-# The Android "Wait" action is near 56% height; the title-card button sits lower.
-# Clear a launcher ANR if present, then tap START RUN at about 62% of the viewport.
-adb shell input tap "$((width / 2))" "$((height * 56 / 100))"
-sleep 2
+# Tap the centered START RUN button; a detected Android "Wait" dialog is
+# dismissed separately below rather than blindly tapping through the title UI.
 for attempt in 1 2 3; do
-    adb shell input tap "$((width / 2))" "$((height * 62 / 100))"
+    adb shell input tap "$((width / 2))" "$((height * 59 / 100))"
     sleep 3
     adb logcat -d --pid="$pid" > "$EVIDENCE_DIR/app-logcat.txt"
     if grep -q 'MOB_RUSH_RUN_STARTED' "$EVIDENCE_DIR/app-logcat.txt"; then
