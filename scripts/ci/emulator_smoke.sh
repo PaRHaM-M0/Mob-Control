@@ -116,7 +116,7 @@ if [[ -n "$details" ]]; then
     echo "::notice title=Godot app logcat::$details"
 fi
 
-size="$(adb shell wm size | awk -F': ' '/Physical size/ { print $2 }' | tr -d '\r')"
+size="$(adb shell wm size | awk -F': ' '/Override size/ { size=$2 } /Physical size/ && !size { size=$2 } END { print size }' | tr -d '\r')"
 if [[ -z "$size" ]]; then size="1080x2400"; fi
 width="${size%x*}"
 height="${size#*x}"
