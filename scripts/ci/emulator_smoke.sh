@@ -98,11 +98,12 @@ size="$(adb shell wm size | awk -F': ' '/Physical size/ { print $2 }' | tr -d '\
 if [[ -z "$size" ]]; then size="1080x2400"; fi
 width="${size%x*}"
 height="${size#*x}"
-# The centered title-card button is at roughly 56% of portrait viewport height.
-# Re-open any Android "Wait" dialog before retrying if the software-rendered
-# emulator temporarily stalls its launcher while the game scene warms up.
+# The Android "Wait" action is near 56% height; the title-card button sits lower.
+# Clear a launcher ANR if present, then tap START RUN at about 62% of the viewport.
+adb shell input tap "$((width / 2))" "$((height * 56 / 100))"
+sleep 2
 for attempt in 1 2 3; do
-    adb shell input tap "$((width / 2))" "$((height * 56 / 100))"
+    adb shell input tap "$((width / 2))" "$((height * 62 / 100))"
     sleep 3
     adb logcat -d --pid="$pid" > "$EVIDENCE_DIR/app-logcat.txt"
     if grep -q 'MOB_RUSH_RUN_STARTED' "$EVIDENCE_DIR/app-logcat.txt"; then
