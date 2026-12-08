@@ -85,11 +85,30 @@ jobs:
           from pathlib import Path
           from PIL import Image
           image = Image.open(Path(os.environ["PREVIEW_FILE"])).convert("RGB")
-          image.thumbnail((144, 320), Image.Resampling.LANCZOS)
+          artifact = Path("build/preview/mob-rush-gameplay-preview.jpg")
+          artifact.parent.mkdir(parents=True, exist_ok=True)
+          image.thumbnail((360, 640), Image.Resampling.LANCZOS)
+          image.save(artifact, format="JPEG", quality=78, optimize=True)
+          preview = image.copy()
+          preview.thumbnail((96, 180), Image.Resampling.LANCZOS)
           target = Path("/tmp/mob-rush-desktop-preview.jpg")
-          image.save(target, format="JPEG", quality=48, optimize=True)
-          print("::notice title=Desktop gameplay preview::" + base64.b64encode(target.read_bytes()).decode("ascii"))
+          for quality in (30, 24, 18):
+              preview.save(target, format="JPEG", quality=quality, optimize=True)
+              if target.stat().st_size <= 2200:
+                  break
+          encoded = base64.b64encode(target.read_bytes()).decode("ascii")
+          if len(encoded) > 3000:
+              raise SystemExit("Preview too large for a complete GitHub Actions annotation.")
+          print("::notice title=Desktop gameplay preview::" + encoded)
           PY
+
+      - name: Upload desktop gameplay preview
+        uses: actions/upload-artifact@v7
+        with:
+          name: mob-rush-3d-desktop-preview
+          path: build/preview/mob-rush-gameplay-preview.jpg
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Prepare APK output directory
         run: mkdir -p build
