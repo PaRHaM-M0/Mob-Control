@@ -33,7 +33,7 @@ echo "::notice title=Emulator smoke::Installing APK"
 adb install -r "$APK_PATH"
 echo "::notice title=Emulator smoke::Launching app"
 adb shell monkey -p "$PACKAGE_ID" 1
-sleep 10
+sleep 20
 
 # Android asks for confirmation the first time an app enters immersive mode.
 adb shell uiautomator dump /sdcard/mob-rush-window.xml >/dev/null 2>&1 || true

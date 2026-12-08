@@ -15,7 +15,7 @@ const ROCK: PackedScene = preload("res://assets/environment/trees/rock_largeC.gl
 
 const WAVE_HP := [150.0, 1000.0, 186.0, 124.0]
 const BOSS_AT := [55.0, 122.0, 194.0, 274.0]
-const MAX_VISIBLE_CREW := 18
+const MAX_VISIBLE_CREW := 12
 const WORLD_LOOP := 180.0
 
 var rng := RandomNumberGenerator.new()
@@ -196,7 +196,7 @@ func _build_terrain_and_road() -> void:
 func _build_forest() -> void:
     var tree_scenes: Array[PackedScene] = [PINE_A, PINE_B, OAK, TREE_DETAIL, ROUND_PINE, PINE_DEFAULT]
     for side in [-1.0, 1.0]:
-        for i in range(17):
+        for i in range(13):
             var scene: PackedScene = tree_scenes[(i + int(side < 0.0) * 2) % tree_scenes.size()]
             var tree := scene.instantiate() as Node3D
             add_child(tree)
@@ -208,7 +208,7 @@ func _build_forest() -> void:
             tree.position = Vector3(x, 0.0, -progress)
             foliage.append({"node": tree, "progress": progress, "base": progress, "x": x, "scale": scale_factor})
 
-        for i in range(20):
+        for i in range(14):
             var bush: Node3D = BUSH.instantiate() as Node3D
             add_child(bush)
             var progress := 7.0 + float(i) * 8.7 + rng.randf_range(-2.0, 2.0)
@@ -218,7 +218,7 @@ func _build_forest() -> void:
             bush.position = Vector3(x, 0.0, -progress)
             foliage.append({"node": bush, "progress": progress, "base": progress, "x": x, "scale": bush.scale.x})
 
-        for i in range(13):
+        for i in range(8):
             var rock: Node3D = ROCK.instantiate() as Node3D
             add_child(rock)
             var progress := 15.0 + float(i) * 13.0 + rng.randf_range(-3.0, 3.0)
@@ -362,7 +362,7 @@ func _spawn_enemy_wave(index: int) -> void:
     for enemy in enemy_units:
         (enemy.node as Node3D).queue_free()
     enemy_units.clear()
-    var count := 14
+    var count := 8
     for i in range(count):
         var col := i % 5
         var row := i / 5
