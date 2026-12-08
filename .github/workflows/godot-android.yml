@@ -44,7 +44,19 @@ jobs:
         run: godot --headless --path . --quit-after 3
 
       - name: Smoke-test gameplay state transitions
-        run: godot --headless --path . --script scripts/ci/gameplay_smoke.gd
+        shell: bash
+        run: |
+          set +e
+          godot --headless --path . --script scripts/ci/gameplay_smoke.gd 2>&1 | tee /tmp/gameplay-smoke.log
+          test_status=${PIPESTATUS[0]}
+          if [ "$test_status" -ne 0 ]; then
+            details="$(tail -n 24 /tmp/gameplay-smoke.log | paste -sd ' ' - | cut -c1-4500)"
+            details="${details//%/%25}"
+            details="${details//$'\r'/%0D}"
+            details="${details//$'\n'/%0A}"
+            echo "::error title=Gameplay state smoke failed::$details"
+            exit "$test_status"
+          fi
 
       - name: Prepare APK output directory
         run: mkdir -p build
