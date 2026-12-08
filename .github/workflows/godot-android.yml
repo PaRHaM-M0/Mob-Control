@@ -58,6 +58,39 @@ jobs:
             exit "$test_status"
           fi
 
+      - name: Render desktop gameplay preview
+        shell: bash
+        run: |
+          if ! command -v xvfb-run >/dev/null 2>&1; then
+            echo "::warning title=Desktop preview unavailable::xvfb-run is not installed on this runner."
+            exit 0
+          fi
+          mkdir -p build/preview
+          set +e
+          xvfb-run -a godot --path . --rendering-method gl_compatibility --script scripts/ci/desktop_preview.gd --write-movie build/preview/mob-rush.png --fixed-fps 5 --quit-after 6 2>&1 | tee /tmp/desktop-preview.log
+          render_status=${PIPESTATUS[0]}
+          preview="$(find build/preview -maxdepth 1 -name 'mob-rush*.png' | sort | head -n 1)"
+          if [ -z "$preview" ]; then
+            details="$(tail -n 12 /tmp/desktop-preview.log | paste -sd ' ' - | cut -c1-1800)"
+            details="${details//%/%25}"
+            details="${details//$'\r'/%0D}"
+            details="${details//$'\n'/%0A}"
+            echo "::warning title=Desktop preview unavailable::No rendered frame was produced (Godot exit $render_status). $details"
+            exit 0
+          fi
+          python3 -m pip install --quiet pillow
+          PREVIEW_FILE="$preview" python3 - <<'PY'
+          import base64
+          import os
+          from pathlib import Path
+          from PIL import Image
+          image = Image.open(Path(os.environ["PREVIEW_FILE"])).convert("RGB")
+          image.thumbnail((144, 320), Image.Resampling.LANCZOS)
+          target = Path("/tmp/mob-rush-desktop-preview.jpg")
+          image.save(target, format="JPEG", quality=48, optimize=True)
+          print("::notice title=Desktop gameplay preview::" + base64.b64encode(target.read_bytes()).decode("ascii"))
+          PY
+
       - name: Prepare APK output directory
         run: mkdir -p build
 
