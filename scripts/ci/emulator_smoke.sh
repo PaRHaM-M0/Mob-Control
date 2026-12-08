@@ -157,14 +157,23 @@ PY
         sleep 2
     fi
 done
-sleep 8
-adb logcat -d --pid="$pid" > "$EVIDENCE_DIR/app-logcat.txt"
+for attempt in 1 2 3 4 5 6; do
+    sleep 4
+    adb logcat -d --pid="$pid" > "$EVIDENCE_DIR/app-logcat.txt"
+    if grep -q 'MOB_RUSH_GAMEPLAY_ADVANCED' "$EVIDENCE_DIR/app-logcat.txt"; then
+        break
+    fi
+done
 if ! grep -q 'MOB_RUSH_RUN_STARTED' "$EVIDENCE_DIR/app-logcat.txt"; then
     echo "The game did not transition from its title screen into a run."
+    exit 1
+fi
+if ! grep -q 'MOB_RUSH_COUNTDOWN_COMPLETE' "$EVIDENCE_DIR/app-logcat.txt"; then
+    echo "The start tap registered, but the countdown did not complete."
     exit 1
 fi
 if ! grep -q 'MOB_RUSH_GAMEPLAY_ADVANCED' "$EVIDENCE_DIR/app-logcat.txt"; then
     echo "The game entered a run but its gameplay simulation did not advance."
     exit 1
 fi
-echo "::notice title=Emulator smoke::Gameplay simulation advanced after the start tap"
+echo "::notice title=Emulator smoke::Countdown completed and gameplay simulation advanced after the start tap"

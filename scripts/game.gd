@@ -78,6 +78,7 @@ func _process(delta: float) -> void:
             countdown_label.hide()
             hint_label.show()
             mode = "running"
+            print("MOB_RUSH_COUNTDOWN_COMPLETE")
         return
     if mode != "running" and mode != "boss":
         _animate_idle(dt)
