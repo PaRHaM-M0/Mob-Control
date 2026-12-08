@@ -18,7 +18,9 @@ godot --headless --editor --path . --quit
 godot --headless --path . --install-android-build-template --export-debug "Android" build/MobRush-debug.apk
 ```
 
-فایل `export_presets.cfg` یک APK debug برای arm64-v8a، armeabi-v7a و x86_64 تعریف می‌کند. Workflow مستقل `.github/workflows/godot-android.yml` پروژه را import و APK را به‌صورت artifact با نام `mob-rush-3d-android-debug` بارگذاری می‌کند.
+فایل `export_presets.cfg` یک APK debug برای arm64-v8a، armeabi-v7a و x86_64 تعریف می‌کند. Workflow مستقل `.github/workflows/godot-android.yml` پروژه را import و APK را به‌صورت artifact با نام `mob-rush-3d-android-debug` بارگذاری می‌کند. تست headless در همان workflow شروع بازی، عبور از دروازه‌ها، ورود به مبارزهٔ باس و راه‌اندازی مجدد را اجرا می‌کند.
+
+Emulator لینوکسی CI از SwiftShader برای Vulkan استفاده می‌کند؛ اگر ارائهٔ سطح Vulkan در آن محیط شکست بخورد، workflow این محدودیت را به‌صورت هشدار ثبت می‌کند و تصویر خالی را به‌عنوان تأیید بصری نمی‌پذیرد. در این حالت build و تست‌های منطق اجرا می‌شوند، اما تأیید بصری همچنان باید روی دستگاه Android واقعی انجام شود.
 
 ## محتوا و مجوز
 
