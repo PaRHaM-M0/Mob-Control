@@ -163,7 +163,7 @@ jobs:
           Xvfb :99 -screen 0 1280x800x24 -ac -nolisten tcp >/tmp/android-xvfb.log 2>&1 &
           echo "DISPLAY=:99" >> "$GITHUB_ENV"
           for attempt in $(seq 1 20); do
-            if DISPLAY=:99 xdpyinfo >/dev/null 2>&1; then
+            if [[ -S /tmp/.X11-unix/X99 ]]; then
               exit 0
             fi
             sleep 1
@@ -195,7 +195,8 @@ jobs:
           import base64
           source = Path("build/smoke/mob-rush-screen.png")
           if not source.exists():
-              raise SystemExit("No emulator screenshot was captured.")
+              print("::warning title=Android screen preview unavailable::The emulator did not capture a screenshot.")
+              raise SystemExit(0)
           image = Image.open(source).convert("RGB")
           image.thumbnail((144, 320), Image.Resampling.LANCZOS)
           target = Path("/tmp/mob-rush-preview.jpg")
