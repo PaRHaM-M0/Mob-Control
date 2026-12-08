@@ -65,9 +65,12 @@ else
     adb shell input keyevent 66
 fi
 sleep 2
-adb shell am start -W -n "$PACKAGE_ID/com.godot.game.GodotAppLauncher" >/dev/null
-sleep 2
 adb shell dumpsys activity activities > "$EVIDENCE_DIR/activities.txt"
+if ! grep -F "$PACKAGE_ID" "$EVIDENCE_DIR/activities.txt" | grep -Eiq 'Resumed|topResumed'; then
+    adb shell am start -W -n "$PACKAGE_ID/com.godot.game.GodotAppLauncher" >/dev/null
+    sleep 2
+    adb shell dumpsys activity activities > "$EVIDENCE_DIR/activities.txt"
+fi
 if ! grep -F "$PACKAGE_ID" "$EVIDENCE_DIR/activities.txt" | grep -Eiq 'Resumed|topResumed'; then
     echo "Godot activity is not foreground after launch."
     exit 1
