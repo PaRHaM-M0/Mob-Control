@@ -15,7 +15,7 @@ const ROCK: PackedScene = preload("res://assets/environment/trees/rock_largeC.gl
 
 const WAVE_HP := [150.0, 1000.0, 186.0, 124.0]
 const BOSS_AT := [55.0, 122.0, 194.0, 274.0]
-const MAX_VISIBLE_CREW := 12
+const MAX_VISIBLE_CREW := 9
 const WORLD_LOOP := 180.0
 
 var rng := RandomNumberGenerator.new()
@@ -123,12 +123,13 @@ func _build_world() -> void:
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
     environment.ambient_light_energy = 0.72
     environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-    environment.glow_enabled = true
+    var android_runtime := OS.get_name() == "Android"
+    environment.glow_enabled = not android_runtime
     environment.glow_intensity = 0.34
     environment.glow_bloom = 0.08
     environment.fog_enabled = true
     environment.fog_light_color = Color("#e9bd98")
-    environment.fog_density = 0.0045
+    environment.fog_density = 0.0045 if not android_runtime else 0.0025
     world.environment = environment
     add_child(world)
 
@@ -136,8 +137,8 @@ func _build_world() -> void:
     sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
     sun.light_color = Color("#ffe4c1")
     sun.light_energy = 1.25
-    sun.shadow_enabled = true
-    sun.directional_shadow_max_distance = 56.0
+    sun.shadow_enabled = OS.get_name() != "Android"
+    sun.directional_shadow_max_distance = 48.0
     add_child(sun)
 
     camera = Camera3D.new()
@@ -180,14 +181,14 @@ func _build_terrain_and_road() -> void:
     for side in [-1.0, 1.0]:
         var edge := _plane(Vector2(0.13, 190.0), Vector3(side * 3.93, 0.055, -70.0), Color("#f4d29a"))
         add_child(edge)
-    for i in range(32):
+    for i in range(24):
         var dash := _plane(Vector2(0.12, 2.15), Vector3(0.0, 0.056, 15.0 - i * 5.65), Color("#fff3d7"))
         add_child(dash)
         road_dashes.append(dash)
 
     # Low shoulder barriers catch the warm sunset light and give the run a strong frame.
     for side in [-1.0, 1.0]:
-        for i in range(15):
+        for i in range(10):
             var rail := _box(Vector3(0.16, 0.56, 9.5), Vector3(side * 4.32, 0.31, 7.0 - i * 12.0), Color("#d7b985"), 0.06)
             add_child(rail)
             var post := _box(Vector3(0.25, 0.92, 0.25), Vector3(side * 4.32, 0.45, 2.0 - i * 12.0), Color("#657a76"), 0.1)
@@ -196,7 +197,7 @@ func _build_terrain_and_road() -> void:
 func _build_forest() -> void:
     var tree_scenes: Array[PackedScene] = [PINE_A, PINE_B, OAK, TREE_DETAIL, ROUND_PINE, PINE_DEFAULT]
     for side in [-1.0, 1.0]:
-        for i in range(13):
+        for i in range(8):
             var scene: PackedScene = tree_scenes[(i + int(side < 0.0) * 2) % tree_scenes.size()]
             var tree := scene.instantiate() as Node3D
             add_child(tree)
@@ -208,7 +209,7 @@ func _build_forest() -> void:
             tree.position = Vector3(x, 0.0, -progress)
             foliage.append({"node": tree, "progress": progress, "base": progress, "x": x, "scale": scale_factor})
 
-        for i in range(14):
+        for i in range(8):
             var bush: Node3D = BUSH.instantiate() as Node3D
             add_child(bush)
             var progress := 7.0 + float(i) * 8.7 + rng.randf_range(-2.0, 2.0)
@@ -218,7 +219,7 @@ func _build_forest() -> void:
             bush.position = Vector3(x, 0.0, -progress)
             foliage.append({"node": bush, "progress": progress, "base": progress, "x": x, "scale": bush.scale.x})
 
-        for i in range(8):
+        for i in range(4):
             var rock: Node3D = ROCK.instantiate() as Node3D
             add_child(rock)
             var progress := 15.0 + float(i) * 13.0 + rng.randf_range(-3.0, 3.0)
@@ -228,7 +229,7 @@ func _build_forest() -> void:
             foliage.append({"node": rock, "progress": progress, "base": progress, "x": x, "scale": 1.0})
 
 func _build_hills() -> void:
-    for i in range(9):
+    for i in range(6):
         var mountain := MeshInstance3D.new()
         mountain.mesh = _mountain_mesh(rng.randf_range(9.0, 18.0), rng.randf_range(16.0, 30.0), rng.randf_range(10.0, 18.0))
         var tints: Array[Color] = [Color("#758b75"), Color("#839478"), Color("#a18e7e")]
