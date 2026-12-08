@@ -643,6 +643,14 @@ func _end_run(won: bool) -> void:
         result_title.add_theme_color_override("font_color", Color("#ff8c84"))
 
 func _reset_scene() -> void:
+    for item in projectiles:
+        var projectile := item.node as Node3D
+        if is_instance_valid(projectile):
+            projectile.queue_free()
+    projectiles.clear()
+    if is_instance_valid(message_label):
+        message_label.hide()
+        message_label.modulate.a = 0.0
     mode = "ready"
     crew_count = 3
     wave_index = 0
@@ -955,6 +963,7 @@ func _button_style(color: Color) -> StyleBoxFlat:
     return style
 
 func _start_run() -> void:
+    print("MOB_RUSH_RUN_STARTED")
     start_overlay.hide()
     result_overlay.hide()
     hint_label.hide()
