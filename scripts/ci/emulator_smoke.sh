@@ -38,6 +38,25 @@ sleep 20
 # Android asks for confirmation the first time an app enters immersive mode.
 adb shell uiautomator dump /sdcard/mob-rush-window.xml >/dev/null 2>&1 || true
 adb pull /sdcard/mob-rush-window.xml "$EVIDENCE_DIR/window.xml" >/dev/null 2>&1 || true
+ui_nodes="$(python3 - "$EVIDENCE_DIR/window.xml" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+path = Path(sys.argv[1])
+if path.exists():
+    try:
+        root = ET.parse(path).getroot()
+        print(" | ".join(f"{node.attrib.get('text', '') or node.attrib.get('content-desc', '')}:{node.attrib.get('bounds', '')}" for node in root.iter("node") if node.attrib.get("text") or node.attrib.get("content-desc"))[:1400])
+    except ET.ParseError:
+        pass
+PY
+)"
+if [[ -n "$ui_nodes" ]]; then
+    ui_nodes="${ui_nodes//%/%25}"
+    ui_nodes="${ui_nodes//$'\r'/%0D}"
+    ui_nodes="${ui_nodes//$'\n'/%0A}"
+    echo "::notice title=Android system dialog controls::$ui_nodes"
+fi
 read -r dialog_x dialog_y < <(python3 - "$EVIDENCE_DIR/window.xml" <<'PY'
 import sys
 import xml.etree.ElementTree as ET

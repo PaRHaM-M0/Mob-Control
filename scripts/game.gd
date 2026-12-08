@@ -838,24 +838,31 @@ func _build_hud() -> void:
     root.add_child(countdown_label)
 
     start_overlay = _overlay_panel(root)
+    start_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    (start_overlay.get_child(0) as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
     start_panel = start_overlay.get_node("PanelContainer") as PanelContainer
+    start_panel.mouse_filter = Control.MOUSE_FILTER_PASS
     var start_vbox := VBoxContainer.new()
+    start_vbox.mouse_filter = Control.MOUSE_FILTER_PASS
     start_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
     start_vbox.add_theme_constant_override("separation", 18)
     start_panel.add_child(start_vbox)
     var eyebrow := Label.new()
+    eyebrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
     eyebrow.text = "MOB RUSH  •  CROWD RUNNER"
     eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     eyebrow.add_theme_font_size_override("font_size", 16)
     eyebrow.add_theme_color_override("font_color", Color("#6ed4ff"))
     start_vbox.add_child(eyebrow)
     var title := Label.new()
+    title.mouse_filter = Control.MOUSE_FILTER_IGNORE
     title.text = "BUILD YOUR\nHERO SQUAD"
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.add_theme_font_size_override("font_size", 42)
     title.add_theme_color_override("font_color", Color.WHITE)
     start_vbox.add_child(title)
     var sub := Label.new()
+    sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
     sub.text = "Choose your lane. Break the horde.\nTake down every boss."
     sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     sub.add_theme_font_size_override("font_size", 19)
@@ -973,6 +980,12 @@ func _start_run() -> void:
     mode = "countdown"
 
 func _unhandled_input(event: InputEvent) -> void:
+    if mode == "ready":
+        if event is InputEventScreenTouch and event.pressed:
+            _start_run()
+        elif event is InputEventMouseButton and event.pressed:
+            _start_run()
+        return
     if mode != "running" and mode != "boss":
         return
     if event is InputEventScreenDrag:
