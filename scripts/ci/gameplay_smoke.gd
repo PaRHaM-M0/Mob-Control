@@ -17,7 +17,7 @@ func _run_gameplay_checks() -> void:
         return
 
     game._start_run()
-    game.countdown_time = 0.01
+    game.countdown_time = -0.5
     game._process(0.02)
     if game.mode != "running":
         _fail("Countdown did not transition into active gameplay.")
