@@ -99,7 +99,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-boot-timeout: 240
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu host -no-snapshot -noaudio -no-boot-anim
           disable-linux-hw-accel: auto
           disable-animations: true
           script: bash scripts/ci/emulator_smoke.sh
