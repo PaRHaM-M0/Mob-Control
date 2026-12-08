@@ -158,6 +158,19 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
 
+      - name: Start virtual display for windowed emulator
+        run: |
+          Xvfb :99 -screen 0 1280x800x24 -ac -nolisten tcp >/tmp/android-xvfb.log 2>&1 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+          for attempt in $(seq 1 20); do
+            if DISPLAY=:99 xdpyinfo >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/android-xvfb.log
+          exit 1
+
       - name: Install, launch, and capture screen
         timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
@@ -166,7 +179,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-boot-timeout: 240
-          emulator-options: -no-window -gpu angle_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -gpu angle_indirect -no-snapshot -noaudio -no-boot-anim
           disable-linux-hw-accel: auto
           disable-animations: true
           script: bash scripts/ci/emulator_smoke.sh
