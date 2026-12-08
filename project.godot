@@ -16,6 +16,8 @@ window/size/window_width_override=450
 window/size/window_height_override=800
 window/handheld/orientation=1
 window/stretch/mode="canvas_items"
+; Avoid the Swappy QueuePresent handle mismatch that blacks out Android 16 emulators.
+window/frame_pacing/android/enable_frame_pacing=false
 
 [rendering]
 renderer/rendering_method="mobile"
