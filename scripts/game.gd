@@ -29,7 +29,6 @@ var target_x := 0.0
 var shot_clock := 0.0
 var gate_cursor := 0
 var boss_gate_done := -1
-var smoke_gameplay_logged := false
 var crew_wear := 0.0
 var shake_time := 0.0
 var countdown_time := 0.0
@@ -78,7 +77,6 @@ func _process(delta: float) -> void:
             countdown_label.hide()
             hint_label.show()
             mode = "running"
-            print("MOB_RUSH_COUNTDOWN_COMPLETE")
         return
     if mode != "running" and mode != "boss":
         _animate_idle(dt)
@@ -96,9 +94,6 @@ func _process(delta: float) -> void:
             hint_label.hide()
         else:
             run_distance += 8.0 * dt
-            if not smoke_gameplay_logged and run_distance >= 1.0:
-                smoke_gameplay_logged = true
-                print("MOB_RUSH_GAMEPLAY_ADVANCED")
             _resolve_normal_gates()
             _resolve_boss_gate()
 
@@ -976,7 +971,6 @@ func _button_style(color: Color) -> StyleBoxFlat:
     return style
 
 func _start_run() -> void:
-    smoke_gameplay_logged = false
     print("MOB_RUSH_RUN_STARTED")
     start_overlay.hide()
     result_overlay.hide()
