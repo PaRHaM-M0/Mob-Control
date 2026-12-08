@@ -7,6 +7,9 @@ PACKAGE_ID="com.parham.mobrush3d"
 DEVICE_SCREEN="/sdcard/mob-rush-screen.png"
 
 mkdir -p "$EVIDENCE_DIR"
+# SwiftShader cannot sustain the Pixel 6 profile's 1080p render surface; lower
+# only the CI emulator surface so the smoke can exercise several real frames.
+adb shell wm size 360x800 >/dev/null
 adb logcat -c
 
 collect_evidence() {
